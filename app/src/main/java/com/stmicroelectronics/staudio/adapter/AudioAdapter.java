@@ -3,10 +3,12 @@ package com.stmicroelectronics.staudio.adapter;
 import android.content.Context;
 import android.content.UriPermission;
 import android.net.Uri;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageButton;
+import android.widget.SeekBar;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -20,7 +22,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.function.Predicate;
 
-import timber.log.Timber;
 
 /**
  * Audio adapter
@@ -28,6 +29,7 @@ import timber.log.Timber;
 
 public class AudioAdapter extends RecyclerView.Adapter<AudioAdapter.ViewHolder>{
 
+    private static final String TAG = "STAudio";
     private final AudioAdapter.OnClickListener mListener;
     private final List<AudioDetails> arrayList = new ArrayList<>();
 
@@ -37,6 +39,8 @@ public class AudioAdapter extends RecyclerView.Adapter<AudioAdapter.ViewHolder>{
     private boolean mPlay = false;
     private int mPlayAdapterPosition = 0;
     private int mPlayPreviousAdapterPosition = 0;
+    private int mCurrentPlaybackPositionMs = 0;
+    private int mCurrentPlaybackDurationMs = 0;
 
     @NonNull
     @Override
@@ -64,13 +68,29 @@ public class AudioAdapter extends RecyclerView.Adapter<AudioAdapter.ViewHolder>{
             holder.volumeType.setText(R.string.volume_internal);
         }
 
-        if (audio.getAudioDuration() > 0) {
-            holder.audioDuration.setText(getTimeString(audio.getAudioDuration().intValue()));
+        int audioDuration = audio.getAudioDuration() != null ? audio.getAudioDuration().intValue() : 0;
+        if (audioDuration > 0) {
+            holder.audioSeekBar.setMax(audioDuration);
+            holder.audioSeekBar.setVisibility(View.VISIBLE);
+            holder.audioSeekBar.setEnabled(position == mPlayAdapterPosition && mCurrentPlaybackDurationMs > 0);
+            holder.audioDuration.setText(getTimeString(audioDuration));
             holder.audioDuration.setVisibility(View.VISIBLE);
+            if (position == mPlayAdapterPosition && mCurrentPlaybackDurationMs > 0) {
+                holder.audioSeekBar.setProgress(Math.min(mCurrentPlaybackPositionMs, audioDuration));
+                holder.audioPosition.setText(getTimeString(Math.min(mCurrentPlaybackPositionMs, audioDuration)));
+                holder.audioPosition.setVisibility(View.VISIBLE);
+            } else {
+                holder.audioSeekBar.setProgress(0);
+                holder.audioPosition.setText(getTimeString(0));
+                holder.audioPosition.setVisibility(View.VISIBLE);
+            }
         } else {
+            holder.audioSeekBar.setProgress(0);
+            holder.audioSeekBar.setEnabled(false);
+            holder.audioSeekBar.setVisibility(View.INVISIBLE);
+            holder.audioPosition.setVisibility(View.INVISIBLE);
             holder.audioDuration.setVisibility(View.INVISIBLE);
         }
-        holder.audioPosition.setVisibility(View.INVISIBLE);
 
         holder.togglePlay = true;
         holder.audioPlay.setImageResource(R.drawable.ic_play_arrow_white);
@@ -88,9 +108,9 @@ public class AudioAdapter extends RecyclerView.Adapter<AudioAdapter.ViewHolder>{
     }
 
     private String getTimeString(int millis) {
-        int hours = (int) (millis / (1000 * 60 * 60));
-        int minutes = (int) ((millis % (1000 * 60 * 60)) / (1000 * 60));
-        int seconds = (int) (((millis % (1000 * 60 * 60)) % (1000 * 60)) / 1000);
+        int hours = millis / (1000 * 60 * 60);
+        int minutes = (millis % (1000 * 60 * 60)) / (1000 * 60);
+        int seconds = ((millis % (1000 * 60 * 60)) % (1000 * 60)) / 1000;
 
         String time;
         if (hours > 0) {
@@ -126,25 +146,41 @@ public class AudioAdapter extends RecyclerView.Adapter<AudioAdapter.ViewHolder>{
 
     public void resetPlayer() {
         mPlay = false;
+        mCurrentPlaybackPositionMs = 0;
+        mCurrentPlaybackDurationMs = 0;
     }
 
     public void updateDuration(RecyclerView view, int duration) {
+        mCurrentPlaybackDurationMs = duration;
         ViewHolder holder = (ViewHolder) view.findViewHolderForAdapterPosition(mPlayAdapterPosition);
-        if (duration > 0) {
-            holder.audioDuration.setText(getTimeString(duration));
-            holder.audioDuration.setVisibility(View.VISIBLE);
-        } else {
-            holder.audioDuration.setVisibility(View.INVISIBLE);
+        if (holder != null) {
+            if (duration > 0) {
+                holder.audioSeekBar.setMax(duration);
+                holder.audioSeekBar.setVisibility(View.VISIBLE);
+                holder.audioSeekBar.setEnabled(true);
+                holder.audioDuration.setText(getTimeString(duration));
+                holder.audioDuration.setVisibility(View.VISIBLE);
+            } else {
+                holder.audioSeekBar.setProgress(0);
+                holder.audioSeekBar.setEnabled(false);
+                holder.audioSeekBar.setVisibility(View.INVISIBLE);
+                holder.audioPosition.setVisibility(View.INVISIBLE);
+                holder.audioDuration.setVisibility(View.INVISIBLE);
+            }
         }
     }
 
     public void updatePosition(RecyclerView view, int position) {
+        mCurrentPlaybackPositionMs = position;
         ViewHolder holder = (ViewHolder) view.findViewHolderForAdapterPosition(mPlayAdapterPosition);
-        if (position > 0) {
-            holder.audioPosition.setText(getTimeString(position));
-            holder.audioPosition.setVisibility(View.VISIBLE);
-        } else {
-            holder.audioPosition.setVisibility(View.INVISIBLE);
+        if (holder != null) {
+            if (!holder.isUserSeeking) {
+                holder.audioSeekBar.setProgress(position);
+                holder.audioSeekBar.setVisibility(View.VISIBLE);
+                holder.audioSeekBar.setEnabled(true);
+                holder.audioPosition.setText(getTimeString(position));
+                holder.audioPosition.setVisibility(View.VISIBLE);
+            }
         }
     }
 
@@ -154,8 +190,14 @@ public class AudioAdapter extends RecyclerView.Adapter<AudioAdapter.ViewHolder>{
             if (holder != null) {
                 holder.audioPlay.setImageResource(R.drawable.ic_play_arrow_white);
                 holder.togglePlay = true;
+                holder.audioSeekBar.setProgress(0);
+                holder.audioSeekBar.setEnabled(false);
+                holder.audioPosition.setText(getTimeString(0));
+                holder.audioPosition.setVisibility(View.VISIBLE);
             }
             mPlay = false;
+            mCurrentPlaybackPositionMs = 0;
+            mCurrentPlaybackDurationMs = 0;
         }
     }
 
@@ -163,7 +205,10 @@ public class AudioAdapter extends RecyclerView.Adapter<AudioAdapter.ViewHolder>{
         if (mPlayPreviousAdapterPosition != mPlayAdapterPosition) {
             ViewHolder holder = (ViewHolder) view.findViewHolderForAdapterPosition(mPlayPreviousAdapterPosition);
             if (holder != null) {
-                holder.audioPosition.setVisibility(View.INVISIBLE);
+                holder.audioSeekBar.setProgress(0);
+                holder.audioSeekBar.setEnabled(false);
+                holder.audioPosition.setText(getTimeString(0));
+                holder.audioPosition.setVisibility(View.VISIBLE);
             }
         }
     }
@@ -212,20 +257,15 @@ public class AudioAdapter extends RecyclerView.Adapter<AudioAdapter.ViewHolder>{
 
         // create remove condition (case volume primary)
         // do not remote recorded files from primary (can be removed manually)
-        Predicate<AudioDetails> condition = new Predicate<AudioDetails>() {
-            @Override
-            public boolean test(AudioDetails audio) {
-                return audio.isVolumePrimary() && ! audio.isRecordedFile();
-            }
-        };
+        Predicate<AudioDetails> condition = audio -> audio.isVolumePrimary() && ! audio.isRecordedFile();
 
-        if (arrayList.removeIf(condition)) {
-            primarySize -= arrayList.size();
-            Timber.d("Remove External items:%d (%d)", position, primarySize);
-            if (primarySize > 0) {
-                notifyItemRangeRemoved(position, primarySize);
-            }
-        }
+         if (arrayList.removeIf(condition)) {
+             primarySize -= arrayList.size();
+             Log.d(TAG, "Remove External items:" + position + " (" + primarySize + ")");
+             if (primarySize > 0) {
+                 notifyItemRangeRemoved(position, primarySize);
+             }
+         }
     }
 
     public void removeAllExternalItems() {
@@ -241,24 +281,20 @@ public class AudioAdapter extends RecyclerView.Adapter<AudioAdapter.ViewHolder>{
         }
 
         // create remove condition (case volume external)
-        Predicate<AudioDetails> condition = new Predicate<AudioDetails>() {
-            @Override
-            public boolean test(AudioDetails audio) {
-                return audio.isVolumeExternal();
-            }
-        };
+        Predicate<AudioDetails> condition = AudioDetails::isVolumeExternal;
 
-        if (arrayList.removeIf(condition)) {
-            externalSize -= arrayList.size();
-            Timber.d("Remove External items:%d (%d)", position, externalSize);
-            if (externalSize > 0) {
-                notifyItemRangeRemoved(position, externalSize);
-            }
-        }
+         if (arrayList.removeIf(condition)) {
+             externalSize -= arrayList.size();
+             Log.d(TAG, "Remove External items:" + position + " (" + externalSize + ")");
+             if (externalSize > 0) {
+                 notifyItemRangeRemoved(position, externalSize);
+             }
+         }
     }
 
     public interface OnClickListener {
         void onClick(AudioDetails audio, boolean togglePlay);
+        void onSeek(AudioDetails audio, int position);
         void onDelete(AudioDetails audio);
     }
 
@@ -268,11 +304,12 @@ public class AudioAdapter extends RecyclerView.Adapter<AudioAdapter.ViewHolder>{
         TextView audioTitle;
         ImageButton audioPlay;
         ImageButton audioDelete;
-
+        SeekBar audioSeekBar;
         TextView audioPosition;
         TextView audioDuration;
 
         boolean togglePlay = true;
+        boolean isUserSeeking = false;
 
         ViewHolder(View itemView) {
             super(itemView);
@@ -281,27 +318,49 @@ public class AudioAdapter extends RecyclerView.Adapter<AudioAdapter.ViewHolder>{
             audioTitle = itemView.findViewById(R.id.audio_title);
             audioPlay = itemView.findViewById(R.id.button_audio_play);
             audioDelete = itemView.findViewById(R.id.button_audio_delete);
-
+            audioSeekBar = itemView.findViewById(R.id.audio_seekbar);
             audioPosition = itemView.findViewById(R.id.current_position);
             audioDuration = itemView.findViewById(R.id.duration);
 
             audioPlay.setOnClickListener(this);
 
-            audioDelete.setOnClickListener(new View.OnClickListener() {
+            audioSeekBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
                 @Override
-                public void onClick(View v) {
-                    int adapterPosition = getAdapterPosition();
-                    if (adapterPosition != RecyclerView.NO_POSITION) {
-                        AudioDetails audio = arrayList.get(adapterPosition);
-                        mListener.onDelete(audio);
+                public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                    if (fromUser) {
+                        mCurrentPlaybackPositionMs = progress;
                     }
+                }
+
+                @Override
+                public void onStartTrackingTouch(SeekBar seekBar) {
+                    isUserSeeking = true;
+                }
+
+                @Override
+                public void onStopTrackingTouch(SeekBar seekBar) {
+                    int adapterPosition = getAbsoluteAdapterPosition();
+                    if (adapterPosition != RecyclerView.NO_POSITION && adapterPosition == mPlayAdapterPosition) {
+                        AudioDetails audio = arrayList.get(adapterPosition);
+                        mCurrentPlaybackPositionMs = seekBar.getProgress();
+                        mListener.onSeek(audio, seekBar.getProgress());
+                    }
+                    isUserSeeking = false;
+                }
+            });
+
+            audioDelete.setOnClickListener(v -> {
+                int adapterPosition = getAbsoluteAdapterPosition();
+                if (adapterPosition != RecyclerView.NO_POSITION) {
+                    AudioDetails audio = arrayList.get(adapterPosition);
+                    mListener.onDelete(audio);
                 }
             });
         }
 
         @Override
         public void onClick(View v) {
-            int adapterPosition = getAdapterPosition();
+            int adapterPosition = getAbsoluteAdapterPosition();
             if (adapterPosition != RecyclerView.NO_POSITION) {
                 AudioDetails audio = arrayList.get(adapterPosition);
                 if (audio.getAudioUri() != null) {
@@ -310,6 +369,8 @@ public class AudioAdapter extends RecyclerView.Adapter<AudioAdapter.ViewHolder>{
                         mPlayPreviousAdapterPosition = mPlayAdapterPosition;
                         mPlayAdapterPosition = adapterPosition;
                         mPlay = true;
+                        mCurrentPlaybackPositionMs = 0;
+                        mCurrentPlaybackDurationMs = 0;
                         mListener.onClick(audio, togglePlay);
                         togglePlay = false;
                     } else if ((!togglePlay) && (mPlay)) {
@@ -320,11 +381,11 @@ public class AudioAdapter extends RecyclerView.Adapter<AudioAdapter.ViewHolder>{
                     } else {
                         // just call onClick to display message
                         mListener.onClick(null, false);
-                    }
-                }
-            } else {
-                Timber.d("position is not yet available");
-            }
+                 }
+             }
+         } else {
+             Log.d(TAG, "position is not yet available");
+         }
         }
     }
 

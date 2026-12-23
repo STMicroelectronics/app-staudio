@@ -14,7 +14,7 @@
     <androidx.cardview.widget.CardView
         android:id="@+id/play_title"
         android:layout_width="0dp"
-        android:layout_height="@dimen/text_title_height"
+        android:layout_height="@dimen/cardview_height"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
@@ -24,29 +24,110 @@
         app:cardBackgroundColor="@color/colorPrimaryDark"
         app:cardElevation="0dp">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:text="@string/play_pane_title"
-            android:textColor="@android:color/white"
-            android:textSize="16sp"
-            android:textStyle="bold"/>
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
 
-        <ImageButton
-            android:id="@+id/button_usb"
-            android:layout_width="wrap_content"
-            android:layout_height="match_parent"
-            android:visibility="invisible"
-            android:layout_gravity="end"
-            android:layout_marginTop="@dimen/vertical_margin_half"
-            android:layout_marginBottom="@dimen/vertical_margin_half"
-            android:layout_marginEnd="@dimen/horizontal_margin_half"
-            android:onClick="scanExternal"
-            android:src="@drawable/logo_usb_black_48dp"
-            android:scaleType="centerInside"
-            android:background="@drawable/custom_btn_grey"
-            android:contentDescription="@string/usb_content_desc"/>
+            <TextView
+                android:id="@+id/play_title_text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:layout_marginStart="@dimen/horizontal_margin"
+                android:text="@string/play_pane_title"
+                android:textColor="@android:color/white"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <ImageButton
+                android:id="@+id/button_usb"
+                android:layout_width="wrap_content"
+                android:layout_height="0dp"
+                android:gravity="center_vertical"
+                android:layout_marginStart="@dimen/horizontal_margin"
+                android:layout_marginTop="@dimen/vertical_margin_half"
+                android:layout_marginBottom="@dimen/vertical_margin_half"
+                android:background="@drawable/custom_btn_grey"
+                android:contentDescription="@string/usb_content_desc"
+                android:onClick="scanExternal"
+                android:scaleType="fitCenter"
+                android:src="@drawable/logo_usb_black_48dp"
+                android:visibility="invisible"
+                app:layout_constraintStart_toEndOf="@id/play_title_text"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintTop_toTopOf="parent"/>
+
+            <LinearLayout
+                android:id="@+id/play_title_volume_group"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:layout_marginStart="@dimen/horizontal_margin_double"
+                android:orientation="horizontal"
+                app:layout_constraintStart_toEndOf="@id/button_usb"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintTop_toTopOf="parent">
+
+                <ImageButton
+                    android:id="@+id/button_vol_minus_title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_audio_button_rounded"
+                    android:contentDescription="@string/audio_vol_down_content_desc"
+                    android:onClick="decreasePlaybackVolume"
+                    android:paddingStart="@dimen/horizontal_margin_half"
+                    android:paddingTop="@dimen/vertical_margin_quarter"
+                    android:paddingEnd="@dimen/horizontal_margin_half"
+                    android:paddingBottom="@dimen/vertical_margin_quarter"
+                    android:src="@drawable/ic_volume_down_white" />
+
+                <TextView
+                    android:id="@+id/playback_volume_value"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/horizontal_margin_half"
+                    android:layout_marginEnd="@dimen/horizontal_margin_half"
+                    android:gravity="center_vertical"
+                    android:text="@string/max_volume_value"
+                    android:textColor="@android:color/white"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <ImageButton
+                    android:id="@+id/button_vol_plus_title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_audio_button_rounded"
+                    android:contentDescription="@string/audio_vol_up_content_desc"
+                    android:onClick="increasePlaybackVolume"
+                    android:paddingStart="@dimen/horizontal_margin_half"
+                    android:paddingTop="@dimen/vertical_margin_quarter"
+                    android:paddingEnd="@dimen/horizontal_margin_half"
+                    android:paddingBottom="@dimen/vertical_margin_quarter"
+                    android:src="@drawable/ic_volume_up_white" />
+
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/playback_device_status"
+                android:layout_width="wrap_content"
+                android:layout_height="12dp"
+                android:layout_gravity="center_vertical|end"
+                android:layout_marginEnd="@dimen/horizontal_margin"
+                android:ellipsize="end"
+                android:gravity="end"
+                android:singleLine="true"
+                android:text="@string/device_status_not_active"
+                android:textColor="@android:color/white"
+                android:textSize="11sp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"/>
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
 
     </androidx.cardview.widget.CardView>
 
@@ -102,7 +183,7 @@
         android:id="@+id/record_title"
         android:visibility="invisible"
         android:layout_width="0dp"
-        android:layout_height="@dimen/text_title_height"
+        android:layout_height="@dimen/cardview_height"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
@@ -112,14 +193,40 @@
         app:cardBackgroundColor="@color/colorPrimaryDark"
         app:cardElevation="0dp">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:text="@string/record_pane_title"
-            android:textColor="@android:color/white"
-            android:textSize="16sp"
-            android:textStyle="bold"/>
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <TextView
+                android:id="@+id/record_title_text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/horizontal_margin"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                android:gravity="start"
+                android:text="@string/record_pane_title"
+                android:textColor="@android:color/white"
+                android:textSize="16sp"
+                android:textStyle="bold"/>
+
+            <TextView
+                android:id="@+id/recording_device_status"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                android:layout_marginEnd="@dimen/horizontal_margin"
+                android:gravity="end"
+                android:ellipsize="end"
+                android:singleLine="true"
+                android:text="@string/device_status_not_active"
+                android:textColor="@android:color/white"
+                android:textSize="11sp"/>
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
 
     </androidx.cardview.widget.CardView>
 
@@ -138,92 +245,92 @@
         android:id="@+id/record_card"
         android:layout_width="0dp"
         android:visibility="invisible"
-        android:layout_height="@dimen/bottom_record_pane_height"
+        android:layout_height="wrap_content"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintRight_toRightOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
         android:orientation="vertical"
         android:background="@color/colorBackground">
 
-        <RelativeLayout
+        <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:paddingTop="@dimen/vertical_margin_half"
             android:paddingBottom="@dimen/vertical_margin_half"
             android:paddingStart="@dimen/horizontal_margin_quarter"
             android:paddingEnd="@dimen/horizontal_margin_quarter">
+
             <EditText
                 android:id="@+id/record_edit"
-                android:layout_width="@dimen/edit_text_record_file"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
-                android:layout_alignParentStart="true"
+                android:text="@string/default_record_name"
                 android:hint="@string/audio_record_hint"
                 android:importantForAutofill="no"
                 android:inputType="text"
                 android:textColorHint="@color/colorPrimary"
-                style="@style/EditText"/>
+                style="@style/EditText"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintEnd_toStartOf="@id/record_button" />
+
             <ImageButton
                 android:id="@+id/record_button"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_alignParentEnd="true"
-                android:layout_gravity="end|center_vertical"
-                android:layout_marginStart="@dimen/horizontal_margin_quarter"
+                android:layout_marginStart="@dimen/horizontal_margin_half"
+                android:layout_marginEnd="@dimen/horizontal_margin"
                 android:paddingTop="@dimen/vertical_margin_quarter"
                 android:paddingBottom="@dimen/vertical_margin_quarter"
                 android:paddingStart="@dimen/horizontal_margin_half"
                 android:paddingEnd="@dimen/horizontal_margin_half"
-                android:background="@color/colorPrimaryDark"
+                android:background="@drawable/bg_audio_button_rounded"
                 android:src="@drawable/ic_record_white"
                 android:onClick="toggleRecord"
-                android:contentDescription="@string/audio_record_content_desc"/>
-        </RelativeLayout>
-
-        <RelativeLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/vertical_margin_quarter">
+                android:contentDescription="@string/audio_record_content_desc"
+                app:layout_constraintStart_toEndOf="@id/record_edit"
+                app:layout_constraintTop_toTopOf="@id/record_edit"
+                app:layout_constraintEnd_toStartOf="@id/action_buttons" />
 
             <TextView
+                android:id="@+id/record_format"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/horizontal_margin_quarter"
-                android:layout_marginBottom="@dimen/horizontal_margin_half"
-                android:layout_alignParentStart="true"
-                android:layout_alignParentBottom="true"
-                android:layout_toStartOf="@+id/button_cancel"
+                android:layout_marginTop="@dimen/vertical_margin_quarter"
                 android:text="@string/audio_record_format"
-                style="@style/IconTitleTheme" />
+                style="@style/IconTitleTheme"
+                app:layout_constraintStart_toStartOf="@id/record_edit"
+                app:layout_constraintTop_toBottomOf="@id/record_edit" />
 
-            <Button
-                android:id="@+id/button_cancel"
+            <LinearLayout
+                android:id="@+id/action_buttons"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_toStartOf="@+id/button_save"
-                android:layout_marginEnd="@dimen/horizontal_margin_quarter"
-                android:layout_marginStart="@dimen/horizontal_margin_quarter"
-                android:layout_marginTop="@dimen/vertical_margin_quarter"
-                android:layout_marginBottom="@dimen/vertical_margin_quarter"
-                android:text="@string/button_cancel"
-                android:onClick="cancelRecord"
-                style="@style/Button"/>
+                android:layout_height="0dp"
+                android:orientation="horizontal"
+                app:layout_constraintStart_toEndOf="@id/record_button"
+                app:layout_constraintTop_toTopOf="@id/record_button"
+                app:layout_constraintBottom_toBottomOf="@id/record_button"
+                app:layout_constraintEnd_toEndOf="parent">
 
-            <Button
-                android:id="@+id/button_save"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_alignParentEnd="true"
-                android:layout_marginEnd="@dimen/horizontal_margin_quarter"
-                android:layout_marginStart="@dimen/horizontal_margin_quarter"
-                android:layout_marginTop="@dimen/vertical_margin_quarter"
-                android:layout_marginBottom="@dimen/vertical_margin_quarter"
-                android:text="@string/button_save"
-                android:onClick="saveRecord"
-                style="@style/Button"/>
-        </RelativeLayout>
+                <Button
+                    android:id="@+id/button_cancel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:layout_marginEnd="@dimen/horizontal_margin_quarter"
+                    android:text="@string/button_cancel"
+                    android:onClick="cancelRecord"
+                    style="@style/Button" />
+
+                <Button
+                    android:id="@+id/button_save"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:text="@string/button_save"
+                    android:onClick="saveRecord"
+                    style="@style/Button" />
+            </LinearLayout>
+        </androidx.constraintlayout.widget.ConstraintLayout>
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -8,6 +8,8 @@
     <string name="play_pane_title">Player</string>
 
     <string name="audio_play_content_desc">play or pause audio</string>
+    <string name="audio_seek_content_desc">seek within audio playback</string>
+    <string name="audio_delete_content_desc">delete audio file</string>
     <string name="usb_content_desc">Scan USB</string>
 
     <string-array name="audio_play_outputs">
@@ -18,12 +20,18 @@
     <string name="title_output">Output</string>
     <string name="title_volume">Volume</string>
 
+    <string name="playback_device_status">Playback device: %1$s</string>
+    <string name="recording_device_status">Recording device: %1$s</string>
+    <string name="device_status_not_active">not active</string>
+    <string name="device_status_unknown">unknown</string>
+
     <string name="audio_vol_down_content_desc">decrease volume</string>
     <string name="audio_vol_up_content_desc">increase volume</string>
     <string name="audio_vol_mute_content_desc">mute</string>
 
     <string name="audio_record_content_desc">start or stop audio record</string>
     <string name="audio_record_hint">enter file name</string>
+    <string name="default_record_name">rec</string>
 
     <string name="audio_record_format">Format: AAC (.m4a)</string>
 
@@ -34,5 +42,6 @@
     <string name="volume_internal">I</string>
     <string name="volume_primary">P</string>
     <string name="volume_external">E</string>
+    <string name="max_volume_value">10</string>
 
 </resources>

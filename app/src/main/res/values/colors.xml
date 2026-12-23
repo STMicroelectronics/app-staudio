@@ -4,6 +4,5 @@
     <color name="colorPrimaryDark">#002052</color>
     <color name="colorAccent">#BBCC00</color>
 
-    <color name="colorBackground">#2039A9DC</color>
-    <color name="black_overlay">#66000000</color>
+    <color name="colorBackground">#a0c0c8d2</color>
 </resources>
